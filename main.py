@@ -1,10 +1,8 @@
-from faker import Faker
+from datetime import date
 import random
 
-fake = Faker()
 
-# Klasy
-
+# Klasy 
 
 class Movie:
     def __init__(self, title, year, genre, plays=0):
@@ -28,17 +26,11 @@ class Series(Movie):
 
     def __str__(self):
         return f"{self.title} S{self.season:02d}E{self.episode:02d}"
-    
-
-# Biblioteka treści
-
-library = []
 
 
-# Funkcje pomocnicze
+# Funkcje pomocnicze 
 
-
-def get_movies():
+def get_movies(library):
     """Zwraca listę filmów posortowaną alfabetycznie."""
     return sorted(
         [item for item in library if isinstance(item, Movie) and not isinstance(item, Series)],
@@ -46,7 +38,7 @@ def get_movies():
     )
 
 
-def get_series():
+def get_series(library):
     """Zwraca listę seriali posortowaną alfabetycznie."""
     return sorted(
         [item for item in library if isinstance(item, Series)],
@@ -54,57 +46,65 @@ def get_series():
     )
 
 
-def search(title):
+def search(library, title):
     """Wyszukuje film lub serial po tytule."""
     return [item for item in library if item.title.lower() == title.lower()]
 
 
-def generate_views():
+def generate_views(library):
     """Losowo wybiera element i dodaje mu losową liczbę odtworzeń."""
     item = random.choice(library)
-    views = random.randint(1, 100)
-    item.plays += views
+    item.plays += random.randint(1, 100)
 
 
-def run_generate_views(times=10):
+def run_generate_views(library, times=10):
     for _ in range(times):
-        generate_views()
+        generate_views(library)
 
 
-def top_titles(n=3, content_type="all"):
+def top_titles(library, n=3, content_type="all"):
     """Zwraca najpopularniejsze tytuły."""
     if content_type == "movies":
-        items = get_movies()
+        items = get_movies(library)
     elif content_type == "series":
-        items = get_series()
+        items = get_series(library)
     else:
         items = library
 
     return sorted(items, key=lambda x: x.plays, reverse=True)[:n]
 
 
-#Zad dodatkowe "dla chętnych"
-
-def add_season(title, year, genre, season, episodes):
+def add_season(library, title, year, genre, season, episodes):
+    """Dodaje cały sezon serialu do biblioteki."""
     for episode in range(1, episodes + 1):
         library.append(Series(title, year, genre, season, episode))
 
-print("Biblioteka filmów.")
 
-# Film
-library.append(Movie("Barbie", 2023, "Comedy"))
+# Program główny
 
-# Jeden serial – sezon 1, 3 odcinki
-add_season("Emily in Paris", 2020, "Comedy", season=1, episodes=3)
+def main():
+    library = []
 
-# Generowanie odtworzeń
-run_generate_views()
+    print("Biblioteka filmów.")
 
-# Data
-from datetime import date
-today = date.today().strftime("%d.%m.%Y")
-print(f"Najpopularniejsze filmy i seriale dnia {today}")
+    # Film
+    library.append(Movie("Barbie", 2023, "Comedy"))
 
-# Top 3
-for item in top_titles(3):
-    print(f"{item} — {item.plays} odtworzeń")
+    # Serial – sezon 1, 3 odcinki
+    add_season(library, "Emily in Paris", 2020, "Comedy", season=1, episodes=3)
+
+    # Generowanie odtworzeń
+    run_generate_views(library)
+
+    # Data
+    today = date.today().strftime("%d.%m.%Y")
+    print(f"Najpopularniejsze filmy i seriale dnia {today}")
+
+    # Top 3
+    for item in top_titles(library, 3):
+        print(f"{item} — {item.plays} odtworzeń")
+
+
+if __name__ == "__main__":
+    main()
+
